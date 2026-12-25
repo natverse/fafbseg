@@ -603,7 +603,9 @@ simple_python <- function(pyinstall=c("basic", "full", "extra", "cleanenv",
 
   if(pyinstall %in% c("basic", "full", "extra")) {
     message("Installing cloudvolume")
-    ourpip('cloud-volume')
+    # 12.17.0 cannot open flywire segmentation, see
+    # https://github.com/seung-lab/cloud-volume/issues/717
+    ourpip('cloud-volume!=12.17.0')
     message("Install seatable_api (access flytable metadata service)")
     # 2.6.3 had a problem, see
     # https://github.com/seatable/seatable-api-python/issues/76
