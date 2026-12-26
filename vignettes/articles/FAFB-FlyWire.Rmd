@@ -10,6 +10,9 @@ knitr::opts_chunk$set(
 rgl::setupKnitr()
 havelmr=require('elmr', quietly = TRUE)
 options(nat.plotengine = 'plotly')
+# only run code when the transform service is available
+service_ok=fafbseg:::spine_ok()
+knitr::opts_chunk$set(eval = service_ok)
 ```
 ## Introduction
 
@@ -18,6 +21,11 @@ by the "walled garden" and [Virtual Fly Brain](https://fafb.catmaid.virtualflybr
 
 ```{r setup}
 library(fafbseg)
+```
+
+```{r, echo=FALSE, results='asis', eval=!service_ok}
+cat("**Note:** the transform service was unavailable when this article was built,",
+    "so results are not shown.")
 ```
 
 ### Basic point mapping
@@ -69,7 +77,7 @@ sample_points_in_surf <- function(x, n){
 
 ```
 
-```{r, eval=havelmr, cache=T}
+```{r, eval=havelmr && service_ok, cache=T}
 set.seed(42)
 sxyz=sample_points_in_surf(FAFB14.surf,25000)
 sxyz.in=subset(sxyz, inside)
@@ -78,7 +86,7 @@ deltas=sxyz.fw-sxyz.in
 delta=rowSums(deltas[,c("X","Y")])
 ```
 
-```{r, webgl=T, eval=havelmr}
+```{r, webgl=T, eval=havelmr && service_ok}
 jet.colors<-colorRampPalette(c('navy','cyan','yellow','red'))
 nclear3d();
 spheres3d(xyzmatrix(sxyz.in), col=jet.colors(10)[cut(delta, breaks = 10)], rad=2000)

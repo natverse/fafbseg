@@ -66,6 +66,7 @@ Note that you can also access FlyWire<->FAFB bridging registrations
   historical interest.
 }
 \examples{
+\dontshow{if (fafbseg:::spine_ok()) withAutoprint(\{ # examplesIf}
 # identified location in FAFB14
 p.fafb.nm <- cbind(477042, 284535, 90680)
 p.fafb.raw <- p.fafb.nm/c(4,4,40)
@@ -90,4 +91,5 @@ hist(d, br=20, main="FAFB14 - FlyWire Displacements", xlab="d /nm")
 AV4b1.flywire <- xform_brain(AV4b1, reference="FlyWire", sample="FAFB14")
 plot3d(neuronlist(AV4b1.flywire, AV4b1))
 }
+\dontshow{\}) # examplesIf}
 }

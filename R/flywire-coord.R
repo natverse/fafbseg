@@ -35,7 +35,7 @@
 #' @return an Nx3 matrix of points
 #' @export
 #'
-#' @examples
+#' @examplesIf fafbseg:::spine_ok()
 #' # identified location in FAFB14
 #' p.fafb.nm <- cbind(477042, 284535, 90680)
 #' p.fafb.raw <- p.fafb.nm/c(4,4,40)

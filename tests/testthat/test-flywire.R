@@ -8,6 +8,7 @@ library(httptest)
 
 
 test_that("FlyWire->FAFB works", {
+  skip_if_not(spine_ok(), "FlyWire<->FAFB transform service unavailable")
   # identified location in FAFB14
   p.fafb.nm <- cbind(477042, 284535, 90680)
   p.fafb.raw <- p.fafb.nm/c(4,4,40)
@@ -25,6 +26,7 @@ test_that("FlyWire->FAFB works", {
 })
 
 test_that("FlyWire->FAFB can cope with errors", {
+  skip_if_not(spine_ok(), "FlyWire<->FAFB transform service unavailable")
   p.flywire.nm <- matrix(c(477042, 284535, -90680, 477042, 284535, 90680),
                           ncol=3, byrow = T)
   expect_silent(res <- flywire2fafb(p.flywire.nm))
@@ -40,6 +42,8 @@ test_that("FAFB->FlyWire works", {
   p.flywire.nm <- flywire_raw2nm(p.flywire.raw)
   expect_equal(flywire_raw2nm(p.flywire.raw, vd=c(8,8,80)),
                p.flywire.nm*2)
+
+  skip_if_not(spine_ok(), "FlyWire<->FAFB transform service unavailable")
 
   # expect sum of displacements to be less than 200 nm using swap
   # i.e. worse than forward transform
@@ -253,18 +257,21 @@ test_that("can get root ids", {
   )
   # update root ids
   expect_message(flywire_updateids(kcs$rootid, xyz=kcs$xyz, rawcoords = T), "Updating")
-  kcs[4,]=c("0", "(NA,NA,NA)")
-  kcs$svid=flywire_xyz2id(kcs$xyz, rawcoords = T)
-  expect_equal(
-    expect_warning(
-      flywire_updateids(kcs$rootid, xyz=kcs$xyz, rawcoords = T, Verbose = F)
-    ),
-    flywire_updateids(kcs$rootid, svids=kcs$svid, Verbose = F)
-  )
+  if(spine_ok()) {
+    # the cloudvolume fallback cannot handle missing locations
+    kcs[4,]=c("0", "(NA,NA,NA)")
+    kcs$svid=flywire_xyz2id(kcs$xyz, rawcoords = T)
+    expect_equal(
+      expect_warning(
+        flywire_updateids(kcs$rootid, xyz=kcs$xyz, rawcoords = T, Verbose = F)
+      ),
+      flywire_updateids(kcs$rootid, svids=kcs$svid, Verbose = F)
+    )
 
-  expect_warning(flywire_updateids(kcs$rootid, xyz=kcs$xyz, svids=kcs$svid,
-                                   rawcoords = T, Verbose = F),
-                 "using svids")
+    expect_warning(flywire_updateids(kcs$rootid, xyz=kcs$xyz, svids=kcs$svid,
+                                     rawcoords = T, Verbose = F),
+                   "using svids")
+  }
 
   # dl1ids=flywire_ids("DL1_adPN") %>% sort()
   dl1ids=c("720575940622368792", "720575940627042064", "720575940629656535",
