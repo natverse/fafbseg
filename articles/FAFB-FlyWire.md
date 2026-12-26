@@ -10,8 +10,10 @@ Brain](https://fafb.catmaid.virtualflybrain.org/) and
 ``` r
 
 library(fafbseg)
-#> Run dr_fafbseg() for a status report on your installation
 ```
+
+**Note:** the transform service was unavailable when this article was
+built, so results are not shown.
 
 ### Basic point mapping
 
@@ -33,13 +35,9 @@ Compare displacements (in nm) for forward or inverse mapping
 
 # check displacement
 flywire2fafb(p.flywire.nm)-p.fafb.nm
-#>      X  Y Z
-#> [1,] 3 -1 0
 
 # check what happens when you apply the inverse
 fafb2flywire(p.fafb.nm)-p.flywire.nm
-#>       X Y Z
-#> [1,] -3 2 0
 ```
 
 A sample neuron. First map the points
@@ -57,16 +55,12 @@ Then some stats and a quick histogram
 
 d=sqrt(rowSums((before-after)^2))
 summary(d)
-#>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#>     2.0   287.9   416.0   446.9   559.1  2113.7
 ```
 
 ``` r
 
 hist(d, br=20, main='Displacement /µm')
 ```
-
-![](FAFB-FlyWire_files/figure-html/unnamed-chunk-6-1.png)
 
 ``` r
 
@@ -112,8 +106,6 @@ delta=rowSums(deltas[,c("X","Y")])
 hist(delta, main = "Round Trip Error", xlab='delta /nm')
 ```
 
-![](FAFB-FlyWire_files/figure-html/unnamed-chunk-11-1.png)
-
 ## Mapping anything
 
 To map complex objects, use `xform_brain()`
@@ -139,7 +131,6 @@ mainbranch <- function(x, ...) {
 
 choose_segmentation("flywire")
 open_fafb_ngl(mainbranch(AV4b1.fw), coords.only = TRUE)
-#> [1] "88371.25,40478.75,3668"
 ```
 
 ![catmaid](catmaid-av4.png)![catmaid](flywire-av4.png)
@@ -159,10 +150,6 @@ And plot with the CATMAID skeleton
 
 nclear3d()
 plot3d(AV4b1.fw, col='red', lwd=3)
-```
-
-``` r
-
 wire3d(av4.fwm[[1]], col='grey', alpha=.2)
 ```
 

@@ -121,6 +121,7 @@ that you are returning less than half of the total rows.
 # \donttest{
 # an example where there are two nucleus matches
 flywire_nuclei(flywire_xyz2id(c(120152, 22864, 3564), rawcoords = TRUE))
+#> Warning: FlyWire supervoxel service unavailable; using slower cloudvolume method.
 #> # A tibble: 3 × 10
 #>        id created             superceded_id valid volume pt_supervoxel_id
 #>     <int> <dttm>                      <int> <lgl>  <dbl>          <int64>

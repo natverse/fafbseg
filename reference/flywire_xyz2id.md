@@ -164,6 +164,7 @@ dimnames = list(NULL, c("X", "Y", "Z"))
 
 #' # Fast and simple appoach to find ids in one (user-facing) step
 flywire_xyz2id(pts)
+#> Warning: FlyWire supervoxel service unavailable; using slower cloudvolume method.
 #>  [1] "720575940634984800" "720575940634984800" "720575940634984800"
 #>  [4] "720575940634984800" "720575940634984800" "720575940634984800"
 #>  [7] "720575940634984800" "720575940634984800" "720575940634984800"
@@ -182,6 +183,7 @@ flywire_xyz2id(pts, fast_root=FALSE, method="cloudvolume")
 
 # we can also find the supervoxels - much faster
 svids=flywire_xyz2id(pts, root=FALSE)
+#> Warning: FlyWire supervoxel service unavailable; using slower cloudvolume method.
 
 # now look up the root ids - very fast with method="cloudvolume", the default
 flywire_rootid(svids)

@@ -296,6 +296,7 @@ flywire_partner_summary(id)
 # summary for neuron at a XYZ location (in this case in raw coordinates)
 flywire_partner_summary(flywire_xyz2id(cbind(155682, 58180, 3215),
   rawcoords = TRUE))
+#> Warning: FlyWire supervoxel service unavailable; using slower cloudvolume method.
 #> # A tibble: 1,213 × 3
 #>    query              post_id            weight
 #>    <chr>              <chr>               <int>
