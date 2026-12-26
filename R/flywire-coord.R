@@ -162,6 +162,9 @@ spine_ok <- memoise::memoise(~memoise::timeout(10*60), f=function(datastack=getO
   # we can't use spine for other datasets
   if(!isTRUE(nzchar(datastack) && (grepl("flywire_fafb", datastack) || nzchar(getOption("fafbseg.catmaid")))))
     return(FALSE)
-  status=try(httr::status_code(httr::HEAD(.spine_baseurl, httr::timeout(2))), silent = T)
+  # map a single point since the web site can be up when the service is down
+  u=file.path(.spine_baseurl, "app/transform-service/dataset/flywire_v1",
+              "s/2/z/2267/x/118865/y/71338/")
+  status=try(httr::status_code(httr::GET(u, httr::timeout(5))), silent = T)
   identical(status, 200L)
 })

@@ -54,6 +54,24 @@ test_that("FAFB->FlyWire works", {
                pt2)
 })
 
+test_that("spine_ok checks the transform service", {
+  withr::local_options(fafbseg.cave.datastack_name="flywire_fafb_production")
+  memoise::forget(spine_ok)
+  withr::defer(memoise::forget(spine_ok))
+  status=504L
+  requested=NULL
+  local_mocked_bindings(GET=function(url, ...) {
+    requested <<- url
+    structure(list(status_code=status), class="response")
+  }, .package="httr")
+  expect_false(spine_ok())
+  expect_match(requested, "transform-service", fixed = TRUE)
+
+  memoise::forget(spine_ok)
+  status=200L
+  expect_true(spine_ok())
+})
+
 #perform recorded mock tests..
 with_mock_api(
 test_that("check return type/err handles from flywire", {
