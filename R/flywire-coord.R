@@ -158,9 +158,13 @@ is_rawcoord <- function(xyz) {
 
 .spine_baseurl <- "https://services.itanna.io"
 
+# spine only covers FlyWire/FAFB
+spine_supported <- function(datastack=getOption('fafbseg.cave.datastack_name')) {
+  isTRUE(nzchar(datastack) && (grepl("flywire_fafb", datastack) || nzchar(getOption("fafbseg.catmaid"))))
+}
+
 spine_ok <- memoise::memoise(~memoise::timeout(10*60), f=function(datastack=getOption('fafbseg.cave.datastack_name')) {
-  # we can't use spine for other datasets
-  if(!isTRUE(nzchar(datastack) && (grepl("flywire_fafb", datastack) || nzchar(getOption("fafbseg.catmaid")))))
+  if(!spine_supported(datastack))
     return(FALSE)
   # map a single point since the web site can be up when the service is down
   u=file.path(.spine_baseurl, "app/transform-service/dataset/flywire_v1",

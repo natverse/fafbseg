@@ -72,6 +72,29 @@ test_that("spine_ok checks the transform service", {
   expect_true(spine_ok())
 })
 
+test_that("flywire_xyz2id only warns about fallback for FlyWire data", {
+  local_mocked_bindings(
+    spine_ok=function(...) FALSE,
+    check_cloudvolume_reticulate=function(...) NULL,
+    flywire_cloudvolume_url=function(...) "graphene://test",
+    flywire_cloudvolume=function(...) NULL
+  )
+  local_mocked_bindings(
+    py_run_string=function(...)
+      list(py_flywire_xyz2id=function(cv, xyz, agglomerate) "123"),
+    .package="reticulate"
+  )
+  xyz=cbind(477042, 284535, 90680)
+  withr::local_options(fafbseg.catmaid=NULL,
+                       fafbseg.cave.datastack_name="flywire_fafb_production")
+  expect_warning(id <- flywire_xyz2id(xyz, root=FALSE), "slower cloudvolume")
+  expect_equal(id, "123")
+
+  withr::local_options(fafbseg.cave.datastack_name="brain_and_nerve_cord")
+  expect_no_warning(id <- flywire_xyz2id(xyz, root=FALSE))
+  expect_equal(id, "123")
+})
+
 #perform recorded mock tests..
 with_mock_api(
 test_that("check return type/err handles from flywire", {

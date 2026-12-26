@@ -934,8 +934,9 @@ flywire_xyz2id <- function(xyz, rawcoords=FALSE, voxdims=flywire_voxdims(),
   if(method=="auto") {
     if(spine_ok()) method="spine"
     else {
-      warning("Unable to reach: ", .spine_baseurl,
-              ". Falling back to slower cloudvolume method.")
+      if(spine_supported())
+        warning("FlyWire supervoxel service unavailable; ",
+                "using slower cloudvolume method.")
       method="cloudvolume"
     }
   }
