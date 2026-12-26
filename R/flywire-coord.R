@@ -35,7 +35,7 @@
 #' @return an Nx3 matrix of points
 #' @export
 #'
-#' @examples
+#' @examplesIf fafbseg:::spine_ok()
 #' # identified location in FAFB14
 #' p.fafb.nm <- cbind(477042, 284535, 90680)
 #' p.fafb.raw <- p.fafb.nm/c(4,4,40)
@@ -158,10 +158,17 @@ is_rawcoord <- function(xyz) {
 
 .spine_baseurl <- "https://services.itanna.io"
 
+# spine only covers FlyWire/FAFB
+spine_supported <- function(datastack=getOption('fafbseg.cave.datastack_name')) {
+  isTRUE(nzchar(datastack) && (grepl("flywire_fafb", datastack) || nzchar(getOption("fafbseg.catmaid"))))
+}
+
 spine_ok <- memoise::memoise(~memoise::timeout(10*60), f=function(datastack=getOption('fafbseg.cave.datastack_name')) {
-  # we can't use spine for other datasets
-  if(!isTRUE(nzchar(datastack) && (grepl("flywire_fafb", datastack) || nzchar(getOption("fafbseg.catmaid")))))
+  if(!spine_supported(datastack))
     return(FALSE)
-  status=try(httr::status_code(httr::HEAD(.spine_baseurl, httr::timeout(2))), silent = T)
+  # map a single point since the web site can be up when the service is down
+  u=file.path(.spine_baseurl, "app/transform-service/dataset/flywire_v1",
+              "s/2/z/2267/x/118865/y/71338/")
+  status=try(httr::status_code(httr::GET(u, httr::timeout(5))), silent = T)
   identical(status, 200L)
 })

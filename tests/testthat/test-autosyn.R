@@ -75,6 +75,7 @@ test_that("flywire_partners / flywire_partner_summary works", {
 
   # check for equivalence of sqlite and spine methods if we have sqlite
   skip_if(is.null(synlinks_tbl()), "Skipping tests relying on sqlite databases")
+  skip_if_not(spine_ok(), "spine services unavailable")
 
   both.sqlite=flywire_partners("720575940628367836", partners = 'both',
                                details=T, method='sqlite', reference='FlyWire')

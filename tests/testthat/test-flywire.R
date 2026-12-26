@@ -8,6 +8,7 @@ library(httptest)
 
 
 test_that("FlyWire->FAFB works", {
+  skip_if_not(spine_ok(), "FlyWire<->FAFB transform service unavailable")
   # identified location in FAFB14
   p.fafb.nm <- cbind(477042, 284535, 90680)
   p.fafb.raw <- p.fafb.nm/c(4,4,40)
@@ -25,6 +26,7 @@ test_that("FlyWire->FAFB works", {
 })
 
 test_that("FlyWire->FAFB can cope with errors", {
+  skip_if_not(spine_ok(), "FlyWire<->FAFB transform service unavailable")
   p.flywire.nm <- matrix(c(477042, 284535, -90680, 477042, 284535, 90680),
                           ncol=3, byrow = T)
   expect_silent(res <- flywire2fafb(p.flywire.nm))
@@ -41,6 +43,8 @@ test_that("FAFB->FlyWire works", {
   expect_equal(flywire_raw2nm(p.flywire.raw, vd=c(8,8,80)),
                p.flywire.nm*2)
 
+  skip_if_not(spine_ok(), "FlyWire<->FAFB transform service unavailable")
+
   # expect sum of displacements to be less than 200 nm using swap
   # i.e. worse than forward transform
   expect_warning(pt <- flywire2fafb(p.fafb.nm, swap=TRUE))
@@ -52,6 +56,47 @@ test_that("FAFB->FlyWire works", {
 
   expect_equal(xform_brain(p.fafb.nm, sample="FAFB14", reference = "FlyWire"),
                pt2)
+})
+
+test_that("spine_ok checks the transform service", {
+  withr::local_options(fafbseg.cave.datastack_name="flywire_fafb_production")
+  memoise::forget(spine_ok)
+  withr::defer(memoise::forget(spine_ok))
+  status=504L
+  requested=NULL
+  local_mocked_bindings(GET=function(url, ...) {
+    requested <<- url
+    structure(list(status_code=status), class="response")
+  }, .package="httr")
+  expect_false(spine_ok())
+  expect_match(requested, "transform-service", fixed = TRUE)
+
+  memoise::forget(spine_ok)
+  status=200L
+  expect_true(spine_ok())
+})
+
+test_that("flywire_xyz2id only warns about fallback for FlyWire data", {
+  local_mocked_bindings(
+    spine_ok=function(...) FALSE,
+    check_cloudvolume_reticulate=function(...) NULL,
+    flywire_cloudvolume_url=function(...) "graphene://test",
+    flywire_cloudvolume=function(...) NULL
+  )
+  local_mocked_bindings(
+    py_run_string=function(...)
+      list(py_flywire_xyz2id=function(cv, xyz, agglomerate) "123"),
+    .package="reticulate"
+  )
+  xyz=cbind(477042, 284535, 90680)
+  withr::local_options(fafbseg.catmaid=NULL,
+                       fafbseg.cave.datastack_name="flywire_fafb_production")
+  expect_warning(id <- flywire_xyz2id(xyz, root=FALSE), "slower cloudvolume")
+  expect_equal(id, "123")
+
+  withr::local_options(fafbseg.cave.datastack_name="brain_and_nerve_cord")
+  expect_no_warning(id <- flywire_xyz2id(xyz, root=FALSE))
+  expect_equal(id, "123")
 })
 
 #perform recorded mock tests..
@@ -212,18 +257,21 @@ test_that("can get root ids", {
   )
   # update root ids
   expect_message(flywire_updateids(kcs$rootid, xyz=kcs$xyz, rawcoords = T), "Updating")
-  kcs[4,]=c("0", "(NA,NA,NA)")
-  kcs$svid=flywire_xyz2id(kcs$xyz, rawcoords = T)
-  expect_equal(
-    expect_warning(
-      flywire_updateids(kcs$rootid, xyz=kcs$xyz, rawcoords = T, Verbose = F)
-    ),
-    flywire_updateids(kcs$rootid, svids=kcs$svid, Verbose = F)
-  )
+  if(spine_ok()) {
+    # the cloudvolume fallback cannot handle missing locations
+    kcs[4,]=c("0", "(NA,NA,NA)")
+    kcs$svid=flywire_xyz2id(kcs$xyz, rawcoords = T)
+    expect_equal(
+      expect_warning(
+        flywire_updateids(kcs$rootid, xyz=kcs$xyz, rawcoords = T, Verbose = F)
+      ),
+      flywire_updateids(kcs$rootid, svids=kcs$svid, Verbose = F)
+    )
 
-  expect_warning(flywire_updateids(kcs$rootid, xyz=kcs$xyz, svids=kcs$svid,
-                                   rawcoords = T, Verbose = F),
-                 "using svids")
+    expect_warning(flywire_updateids(kcs$rootid, xyz=kcs$xyz, svids=kcs$svid,
+                                     rawcoords = T, Verbose = F),
+                   "using svids")
+  }
 
   # dl1ids=flywire_ids("DL1_adPN") %>% sort()
   dl1ids=c("720575940622368792", "720575940627042064", "720575940629656535",
