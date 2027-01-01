@@ -10,7 +10,11 @@
   along with any later ids.
 * `flywire_nuclei()` finds nuclei by id whether CAVE returns their ids as
   integer, double or `integer64`.
-* fafbseg now imports nat.python, and so reticulate.
+* fafbseg now imports nat.python, and so reticulate. Python itself is still
+  optional.
+* `flywire_rootid()` now works without Python. `method="auto"` gave an error
+  rather than using `method="flywire"`, and could make reticulate download a
+  temporary Python just to check for caveclient.
 
 # fafbseg 0.15.20
 

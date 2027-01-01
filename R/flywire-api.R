@@ -187,11 +187,10 @@ flywire_rootid <- function(x, method=c("auto", "cave", "cloudvolume", "flywire")
   if(length(x)==0)
     return(if(integer64) bit64::integer64() else character())
 
-  if(method=="auto" && requireNamespace('reticulate')) {
-    if(reticulate::py_module_available('caveclient'))
-      method="cave"
-    else if(reticulate::py_module_available('cloudvolume'))
-      method="cloudvolume"
+  if(method=="auto") {
+    method <- if(py_module_ready('caveclient')) "cave"
+    else if(py_module_ready('cloudvolume')) "cloudvolume"
+    else "flywire"
   }
   timestamp=flywire_timestamp(version=version, timestamp = timestamp, convert = FALSE)
   if(!is.null(stop_layer)) stop_layer=as.integer(stop_layer)

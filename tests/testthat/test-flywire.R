@@ -171,6 +171,19 @@ test_that("flywire url handling", {
                "fly_v31")
 })
 
+test_that("flywire_rootid does not need python", {
+  local_mocked_bindings(
+    py_module_ready=function(...) FALSE,
+    flywire_cloudvolume_url=function(...) "graphene://test/flywire",
+    flywire_fetch=function(url, ...) list(root_id=basename(dirname(url)))
+  )
+  expect_equal(flywire_rootid(c("81489548781649724", "80011805220634701")),
+               c("81489548781649724", "80011805220634701"),
+               ignore_attr = TRUE)
+  expect_equal(flywire_rootid("81489548781649724", integer64 = TRUE),
+               bit64::as.integer64("81489548781649724"))
+})
+
 test_that("flywire_rootid respects integer64 for empty/all-zero input", {
   # these return before any python or network calls; NA input maps to 0
   expect_identical(flywire_rootid(character(), method='cave'), character())

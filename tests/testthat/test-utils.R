@@ -336,3 +336,37 @@ test_that("py_to_r_if_needed leaves R objects alone (#246)", {
   # reticulate simplifies a list of strings to a character vector on the way back
   expect_identical(py_to_r_if_needed(py_list), c("a", "b"))
 })
+
+test_that("py_module_ready does not start or download python", {
+  withr::local_envvar(RETICULATE_USE_MANAGED_VENV=NA, RETICULATE_PYTHON=NA)
+  download=character()
+  has_env=FALSE
+  local_mocked_bindings(
+    py_available=function(...) FALSE,
+    py_discover_config=function(required_module, ...) {
+      download <<- c(download, Sys.getenv("RETICULATE_USE_MANAGED_VENV"))
+      if(has_env) list(required_module_path="/path/to/module")
+    },
+    use_miniconda=function(...) stop("no such environment"),
+    py_module_available=function(...) {
+      if(!has_env) stop("python was started")
+      TRUE
+    },
+    .package="reticulate"
+  )
+  expect_false(py_module_ready("caveclient"))
+  expect_equal(unique(download), "no")
+  # the setting only applies during the check
+  expect_equal(Sys.getenv("RETICULATE_USE_MANAGED_VENV"), "")
+
+  # a user who has asked for reticulate's own python still gets it
+  withr::local_envvar(RETICULATE_USE_MANAGED_VENV="yes")
+  download=character()
+  expect_false(py_module_ready("caveclient"))
+  expect_equal(unique(download), "yes")
+
+  # fafbseg's own environment is only found once it has been chosen
+  local_mocked_bindings(use_miniconda=function(...) has_env <<- TRUE,
+                        .package="reticulate")
+  expect_true(py_module_ready("caveclient"))
+})
