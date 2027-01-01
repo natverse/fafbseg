@@ -483,7 +483,7 @@ flywire_cave_query <- function(table,
   }
   res <- if(length(annotdfs)==1) annotdfs[[1]]
   else
-    dplyr::bind_rows(annotdfs)
+    bind_pages(annotdfs)
   if(timetravel) {
     if(!all(c('pt_supervoxel_id', 'pt_root_id') %in% colnames(res)))
       stop("Sorry I do not know how to time travel dataframes without `pt_supervoxel_id`, `pt_root_id` columns!",
@@ -496,6 +496,23 @@ flywire_cave_query <- function(table,
   res
 }
 
+
+# Join pages of results. The type of an id column depends on the size of the ids
+# in that page, and dplyr refuses to combine double with integer64.
+bind_pages <- function(pages) {
+  i64cols <- unique(unlist(lapply(pages, function(df)
+    names(df)[vapply(df, bit64::is.integer64, logical(1))])))
+  pages <- lapply(pages, function(df) {
+    for(col in intersect(i64cols, names(df))) {
+      # leave anything that isn't an exact id for bind_rows() to complain about
+      if(is.numeric(df[[col]]))
+        df[[col]] <- tryCatch(nat.utils::id2int64(df[[col]]),
+                              warning=function(w) df[[col]])
+    }
+    df
+  })
+  dplyr::bind_rows(pages)
+}
 
 cave_views <- memoise::memoise(function(fac=flywire_cave_client()) {
   vv=fac$materialize$get_views()
@@ -835,7 +852,7 @@ flywire_synapse_query <- function(pre_ids=NULL, post_ids=NULL,
         pb$tick(if(is.data.frame(r$df)) nrow(r$df) else 0,
                 tokens=list(syn=got, tot=round(total)))
     }
-    res=dplyr::bind_rows(dfs)
+    res=bind_pages(dfs)
     # slabs share cut planes and the spatial filter is inclusive both ends, so
     # drop synapses counted twice on a seam (id is the unique annotation id)
     if(is.data.frame(res) && "id" %in% colnames(res))
@@ -866,7 +883,7 @@ flywire_synapse_query <- function(pre_ids=NULL, post_ids=NULL,
                 "Narrow the query (bounding box / ids) or set fetch_all_rows=TRUE.")
       break
     }
-    res=if(length(dfs)==1) dfs[[1]] else dplyr::bind_rows(dfs)
+    res=if(length(dfs)==1) dfs[[1]] else bind_pages(dfs)
   }
   if(is.null(res) || nrow(res)==0) return(res)
 
