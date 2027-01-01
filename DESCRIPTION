@@ -40,8 +40,9 @@ Imports:
     magrittr,
     memoise (>= 2.0),
     nabor,
+    nat.python (>= 0.3.0.9000),
     nat.templatebrains (> 1.0.0),
-    nat.utils (>= 0.6.1),
+    nat.utils (>= 0.6.1.9000),
     pbapply,
     progress,
     rappdirs,
@@ -94,7 +95,8 @@ Remotes:
     catmaid=natverse/rcatmaid,
     natverse/nat.h5reg,
     natverse/nat.templatebrains,
-    natverse/nat.utils
+    natverse/nat.utils,
+    flyconnectome/nat.python
 Encoding: UTF-8
 Language: en-GB
 LazyData: true

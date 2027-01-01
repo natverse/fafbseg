@@ -2,6 +2,28 @@ test_that("dr_fafbseg works", {
   expect_output(dr_fafbseg(), "java", ignore.case=TRUE)
 })
 
+test_that("python report copes without python or any python packages", {
+  config=NULL
+  local_mocked_bindings(
+    py_discover_config=function(...) {
+      expect_equal(Sys.getenv("RETICULATE_USE_MANAGED_VENV"), "no")
+      config
+    },
+    py_list_packages=function(...)
+      data.frame(package=character(), version=character(),
+                 requirement=character(), channel=character()),
+    .package="reticulate"
+  )
+  local_mocked_bindings(check_reticulate=function(...) invisible(FALSE))
+  withr::local_envvar(RETICULATE_USE_MANAGED_VENV=NA)
+  expect_output(expect_null(suppressMessages(py_report())), "No python found")
+
+  config="a python with no packages"
+  expect_s3_class(rep <- py_report(silent = TRUE), "data.frame")
+  expect_false(any(rep$installed))
+  expect_true("caveclient" %in% rep$package)
+})
+
 test_that("pyids2bit64 works", {
   skip_if_not_installed('reticulate')
   skip_if_not(reticulate::py_available())
@@ -27,6 +49,22 @@ test_that("pyids2bit64 works", {
   expect_error(pyids2bit64(
     reticulate::py_eval("np.array([9223372036854775808])", convert = F)),
     "int64 overflow")
+})
+
+test_that("rids2pyint sends every id exactly", {
+  skip_if_not_installed('reticulate')
+  skip_if_not(reticulate::py_available())
+  skip_if_not(reticulate::py_module_available("numpy"))
+
+  sent <- function(...) pyids2bit64(rids2pyint(...))
+  # as.character(1e5) is "1e+05", which used to be sent as 1
+  expect_equal(sent(c(1e5, 3e9, 7)), c("100000", "3000000000", "7"))
+  expect_equal(sent(100000L), "100000")
+  expect_equal(sent("720575940621039145"), "720575940621039145")
+  expect_equal(sent(c(1e5, 7), usefile = TRUE), c("100000", "7"))
+  # these used to be dropped along with any later ids
+  expect_error(rids2pyint(c("1", NA, "3")), "missing")
+  expect_error(rids2pyint(2^53), "exactly")
 })
 
 test_that("pandas2df in-memory conversion preserves int64 columns", {
@@ -319,4 +357,38 @@ test_that("py_to_r_if_needed leaves R objects alone (#246)", {
   expect_true(inherits(py_list, "python.builtin.object"))
   # reticulate simplifies a list of strings to a character vector on the way back
   expect_identical(py_to_r_if_needed(py_list), c("a", "b"))
+})
+
+test_that("py_module_ready does not start or download python", {
+  withr::local_envvar(RETICULATE_USE_MANAGED_VENV=NA, RETICULATE_PYTHON=NA)
+  download=character()
+  has_env=FALSE
+  local_mocked_bindings(
+    py_available=function(...) FALSE,
+    py_discover_config=function(required_module, ...) {
+      download <<- c(download, Sys.getenv("RETICULATE_USE_MANAGED_VENV"))
+      if(has_env) list(required_module_path="/path/to/module")
+    },
+    use_miniconda=function(...) stop("no such environment"),
+    py_module_available=function(...) {
+      if(!has_env) stop("python was started")
+      TRUE
+    },
+    .package="reticulate"
+  )
+  expect_false(py_module_ready("caveclient"))
+  expect_equal(unique(download), "no")
+  # the setting only applies during the check
+  expect_equal(Sys.getenv("RETICULATE_USE_MANAGED_VENV"), "")
+
+  # a user who has asked for reticulate's own python still gets it
+  withr::local_envvar(RETICULATE_USE_MANAGED_VENV="yes")
+  download=character()
+  expect_false(py_module_ready("caveclient"))
+  expect_equal(unique(download), "yes")
+
+  # fafbseg's own environment is only found once it has been chosen
+  local_mocked_bindings(use_miniconda=function(...) has_env <<- TRUE,
+                        .package="reticulate")
+  expect_true(py_module_ready("caveclient"))
 })

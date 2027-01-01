@@ -15,6 +15,7 @@
 #' dr_fafbseg(pymodules=FALSE)
 #' }
 dr_fafbseg <- function(pypkgs=NULL) {
+  local_no_python_download()
   message("R packages\n----")
   cat("fafbseg package:\n")
   pp=utils::packageDescription('fafbseg')
@@ -169,6 +170,13 @@ check_reticulate <- function(check_python=TRUE) {
   if(check_python) check_python() else invisible(TRUE)
 }
 
+# choose the environment made by simple_python(); FALSE if there isn't one
+use_fafbseg_python <- function() {
+  res <- try(reticulate::use_miniconda(getOption('fafbseg.condaenv'),
+                                       required = T), silent = T)
+  !inherits(res, 'try-error')
+}
+
 check_python <- function(initialize=TRUE) {
   # if python is already running, then we're fine
   if(reticulate::py_available())
@@ -194,9 +202,7 @@ check_python <- function(initialize=TRUE) {
     )
 
   if(!ownpythonrequested()) {
-    pyfound <- try(reticulate::use_miniconda(getOption('fafbseg.condaenv'),
-                                             required = T), silent = T)
-    if(inherits(pyfound, 'try-error')) {
+    if(!use_fafbseg_python()) {
       ui_todo(nopythonmsg)
       return(invisible(FALSE))
     }
@@ -212,13 +218,41 @@ check_python <- function(initialize=TRUE) {
   return(invisible(FALSE))
 }
 
+# Stop reticulate downloading a temporary python for the rest of the calling
+# function, unless the user has already chosen whether it can.
+local_no_python_download <- function(envir=parent.frame()) {
+  if(!nzchar(Sys.getenv("RETICULATE_USE_MANAGED_VENV")))
+    withr::local_envvar(RETICULATE_USE_MANAGED_VENV="no", .local_envir = envir)
+}
+
+# Is a python module ready to use? reticulate::py_module_available() starts
+# python, and downloads one if none is set up. This only starts a python that is
+# already installed and has the module, so functions can manage without python.
+py_module_ready <- function(module) {
+  local_no_python_download()
+  found <- function() {
+    config=tryCatch(reticulate::py_discover_config(module),
+                    error=function(e) NULL)
+    !is.null(config$required_module_path)
+  }
+  if(!reticulate::py_available() && !found()) {
+    # fafbseg's own environment, which reticulate doesn't look for by itself
+    if(ownpythonrequested() || !use_fafbseg_python() || !found())
+      return(FALSE)
+  }
+  isTRUE(reticulate::py_module_available(module))
+}
+
 #' @importFrom usethis ui_todo ui_code
 py_report <- function(pymodules=NULL, silent=FALSE) {
+  local_no_python_download()
   check_reticulate()
+  config=reticulate::py_discover_config()
   if(!silent) {
     message("Python\n----")
-    print(reticulate::py_discover_config())
+    if(is.null(config)) cat("No python found\n") else print(config)
   }
+  if(is.null(config)) return(invisible(NULL))
 
   if(ownpythonrequested())
     message("You are using your own python specified by:",
@@ -238,7 +272,7 @@ py_report <- function(pymodules=NULL, silent=FALSE) {
          pymodules)
   plp=reticulate::py_list_packages()
   plps=subset(plp, plp$package %in% pkgs)
-  plps$installed=TRUE
+  plps$installed=rep(TRUE, nrow(plps))
   missing_pkgs=setdiff(pkgs, plps$package)
   extra_rows=seq_along(missing_pkgs)+nrow(plps)
   plps[extra_rows,]=NA
@@ -439,22 +473,8 @@ py_np <- memoise::memoise(function(convert = FALSE) {
 
 # convert R ids (which may be integer64/character/int/numeric) to
 # a list of python ints or a numpy array via integer64
-rids2pyint <- function(x, numpyarray=F, usefile=NA) {
-  check_package_available('reticulate')
-  np=py_np(convert=FALSE)
-  npa <- if(inherits(x, "np.ndarray")) x
-  else if(!isTRUE(usefile) && (length(x)<1e4 || isFALSE(usefile))) {
-    ids=as.character(x)
-    str=if(length(ids)==1) ids else paste0(ids, collapse=",")
-    np$fromstring(str, dtype='i8', sep = ",")
-  } else {
-    x=as.integer64(x)
-    tf <- tempfile(fileext = '.bin')
-    on.exit(unlink(tf))
-    writeBin(unclass(x), tf, size = 8L)
-    np$fromfile(tf, dtype = "i8")
-  }
-  if(isTRUE(numpyarray)) npa else reticulate::py_call(npa$tolist)
+rids2pyint <- function(x, numpyarray=FALSE, usefile=NA) {
+  nat.python::rids2pyint(x, numpyarray=numpyarray, usefile=usefile)
 }
 
 # convert 64 bit integer ids to raw bytes
@@ -469,11 +489,9 @@ rids2raw <-function(ids, endian="little", ...) {
   rawConnectionValue(rc)
 }
 
-check_package_available <- function(pkg) {
-  if(!requireNamespace(pkg, quietly = TRUE)) {
-    stop("Please install suggested package: ", pkg)
-  }
-}
+# the shared version, kept here as other packages use it with fafbseg:::
+check_package_available <- function(package, ...)
+  nat.utils::check_package_available(package, ...)
 
 # hidden, also in hemibrainr
 add_field_seq <- function(x, entries, field = "bodyid"){

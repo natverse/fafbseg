@@ -85,7 +85,7 @@ flywire_nuclei <- function(rootids=NULL, nucleus_ids=NULL, rawcoords=FALSE,
       fetch_all <- TRUE
     }
   } else if(!is.null(nucleus_ids)) {
-    nucleus_ids <- bit64::as.integer64(nucleus_ids)
+    nucleus_ids <- nat.utils::id2int64(nucleus_ids)
     join_df <- data.frame(id=nucleus_ids)
     join_by <- "id"
     filter_in_dict <- list(id=nucleus_ids)
@@ -95,6 +95,10 @@ flywire_nuclei <- function(rootids=NULL, nucleus_ids=NULL, rawcoords=FALSE,
                             filter_in_dict=filter_in_dict,
                             version=version, timestamp=timestamp,
                             live=live, fetch_all_rows=fetch_all, ...)
+
+  # the type of an id column depends on the size of its ids
+  if(!is.null(join_by) && nrow(res) > 0)
+    res[[join_by]] <- nat.utils::id2int64(res[[join_by]])
 
   if(!is.null(rootids) && local_filter)
     res <- res[res$pt_root_id %in% rootids, , drop=FALSE]

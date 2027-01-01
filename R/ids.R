@@ -229,11 +229,8 @@ ngl_segments <- function(x, as_character=TRUE, include_hidden=FALSE,
   if(as_character) as.character(segments) else as.numeric(segments)
 }
 
-id2char <- function(x) {
-  if(is.character(x) && any(int64_overflows(x), na.rm = TRUE))
-    warning("int64 overflow! some ids cannot be represented as int64")
-  as.character(bit64::as.integer64(x))
-}
+# the shared version, kept here as other packages use fafbseg:::id2char
+id2char <- function(x) nat.utils::id2char(x)
 
 #' @export
 #' @rdname ngl_segments
