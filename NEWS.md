@@ -1,3 +1,9 @@
+# fafbseg (development version)
+
+* ids given as numbers, factors or text are now converted by
+  `nat.utils::id2char()`. `numeric` ids of 2^53 or more, which may already have
+  been rounded to a different id, become `NA` with a warning.
+
 # fafbseg 0.15.20
 
 Performance:
