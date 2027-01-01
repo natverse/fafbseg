@@ -15,6 +15,7 @@
 #' dr_fafbseg(pymodules=FALSE)
 #' }
 dr_fafbseg <- function(pypkgs=NULL) {
+  local_no_python_download()
   message("R packages\n----")
   cat("fafbseg package:\n")
   pp=utils::packageDescription('fafbseg')
@@ -169,6 +170,13 @@ check_reticulate <- function(check_python=TRUE) {
   if(check_python) check_python() else invisible(TRUE)
 }
 
+# choose the environment made by simple_python(); FALSE if there isn't one
+use_fafbseg_python <- function() {
+  res <- try(reticulate::use_miniconda(getOption('fafbseg.condaenv'),
+                                       required = T), silent = T)
+  !inherits(res, 'try-error')
+}
+
 check_python <- function(initialize=TRUE) {
   # if python is already running, then we're fine
   if(reticulate::py_available())
@@ -194,9 +202,7 @@ check_python <- function(initialize=TRUE) {
     )
 
   if(!ownpythonrequested()) {
-    pyfound <- try(reticulate::use_miniconda(getOption('fafbseg.condaenv'),
-                                             required = T), silent = T)
-    if(inherits(pyfound, 'try-error')) {
+    if(!use_fafbseg_python()) {
       ui_todo(nopythonmsg)
       return(invisible(FALSE))
     }
@@ -212,13 +218,41 @@ check_python <- function(initialize=TRUE) {
   return(invisible(FALSE))
 }
 
+# Stop reticulate downloading a temporary python for the rest of the calling
+# function, unless the user has already chosen whether it can.
+local_no_python_download <- function(envir=parent.frame()) {
+  if(!nzchar(Sys.getenv("RETICULATE_USE_MANAGED_VENV")))
+    withr::local_envvar(RETICULATE_USE_MANAGED_VENV="no", .local_envir = envir)
+}
+
+# Is a python module ready to use? reticulate::py_module_available() starts
+# python, and downloads one if none is set up. This only starts a python that is
+# already installed and has the module, so functions can manage without python.
+py_module_ready <- function(module) {
+  local_no_python_download()
+  found <- function() {
+    config=tryCatch(reticulate::py_discover_config(module),
+                    error=function(e) NULL)
+    !is.null(config$required_module_path)
+  }
+  if(!reticulate::py_available() && !found()) {
+    # fafbseg's own environment, which reticulate doesn't look for by itself
+    if(ownpythonrequested() || !use_fafbseg_python() || !found())
+      return(FALSE)
+  }
+  isTRUE(reticulate::py_module_available(module))
+}
+
 #' @importFrom usethis ui_todo ui_code
 py_report <- function(pymodules=NULL, silent=FALSE) {
+  local_no_python_download()
   check_reticulate()
+  config=reticulate::py_discover_config()
   if(!silent) {
     message("Python\n----")
-    print(reticulate::py_discover_config())
+    if(is.null(config)) cat("No python found\n") else print(config)
   }
+  if(is.null(config)) return(invisible(NULL))
 
   if(ownpythonrequested())
     message("You are using your own python specified by:",
@@ -238,7 +272,7 @@ py_report <- function(pymodules=NULL, silent=FALSE) {
          pymodules)
   plp=reticulate::py_list_packages()
   plps=subset(plp, plp$package %in% pkgs)
-  plps$installed=TRUE
+  plps$installed=rep(TRUE, nrow(plps))
   missing_pkgs=setdiff(pkgs, plps$package)
   extra_rows=seq_along(missing_pkgs)+nrow(plps)
   plps[extra_rows,]=NA

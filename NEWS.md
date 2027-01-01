@@ -17,7 +17,16 @@
   Ids of 2^53 or more, including root and supervoxel ids, are still `integer64`.
 * Large integers inside list columns keep their value. They used to be cut down
   to their low 32 bits.
-* fafbseg now imports nat.python, and so reticulate.
+* fafbseg now imports nat.python, and so reticulate. Python itself is still
+  optional.
+* `flywire_rootid()` now works without Python. `method="auto"` gave an error
+  rather than using `method="flywire"`, and could make reticulate download a
+  temporary Python just to check for caveclient.
+* `flywire_xyz2id()` uses cloudvolume when FlyWire supervoxel lookup is down. It
+  only checked the FlyWire to FAFB transform service, which can be up when
+  supervoxel lookup isn't.
+* `dr_fafbseg()` works when there is no Python, or one without any of the
+  packages that fafbseg uses.
 
 # fafbseg 0.15.20
 

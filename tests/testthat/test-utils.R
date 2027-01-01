@@ -2,6 +2,28 @@ test_that("dr_fafbseg works", {
   expect_output(dr_fafbseg(), "java", ignore.case=TRUE)
 })
 
+test_that("python report copes without python or any python packages", {
+  config=NULL
+  local_mocked_bindings(
+    py_discover_config=function(...) {
+      expect_equal(Sys.getenv("RETICULATE_USE_MANAGED_VENV"), "no")
+      config
+    },
+    py_list_packages=function(...)
+      data.frame(package=character(), version=character(),
+                 requirement=character(), channel=character()),
+    .package="reticulate"
+  )
+  local_mocked_bindings(check_reticulate=function(...) invisible(FALSE))
+  withr::local_envvar(RETICULATE_USE_MANAGED_VENV=NA)
+  expect_output(expect_null(suppressMessages(py_report())), "No python found")
+
+  config="a python with no packages"
+  expect_s3_class(rep <- py_report(silent = TRUE), "data.frame")
+  expect_false(any(rep$installed))
+  expect_true("caveclient" %in% rep$package)
+})
+
 test_that("pyids2bit64 works", {
   skip_if_not_installed('reticulate')
   skip_if_not(reticulate::py_available())
@@ -275,4 +297,38 @@ test_that("pandas2df keeps legacy data.frame index behaviour by default", {
 test_that("internet_ok works", {
   skip_if_offline()
   expect_true(internet_ok())
+})
+
+test_that("py_module_ready does not start or download python", {
+  withr::local_envvar(RETICULATE_USE_MANAGED_VENV=NA, RETICULATE_PYTHON=NA)
+  download=character()
+  has_env=FALSE
+  local_mocked_bindings(
+    py_available=function(...) FALSE,
+    py_discover_config=function(required_module, ...) {
+      download <<- c(download, Sys.getenv("RETICULATE_USE_MANAGED_VENV"))
+      if(has_env) list(required_module_path="/path/to/module")
+    },
+    use_miniconda=function(...) stop("no such environment"),
+    py_module_available=function(...) {
+      if(!has_env) stop("python was started")
+      TRUE
+    },
+    .package="reticulate"
+  )
+  expect_false(py_module_ready("caveclient"))
+  expect_equal(unique(download), "no")
+  # the setting only applies during the check
+  expect_equal(Sys.getenv("RETICULATE_USE_MANAGED_VENV"), "")
+
+  # a user who has asked for reticulate's own python still gets it
+  withr::local_envvar(RETICULATE_USE_MANAGED_VENV="yes")
+  download=character()
+  expect_false(py_module_ready("caveclient"))
+  expect_equal(unique(download), "yes")
+
+  # fafbseg's own environment is only found once it has been chosen
+  local_mocked_bindings(use_miniconda=function(...) has_env <<- TRUE,
+                        .package="reticulate")
+  expect_true(py_module_ready("caveclient"))
 })
