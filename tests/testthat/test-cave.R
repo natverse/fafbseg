@@ -1,3 +1,19 @@
+test_that("bind_pages joins id columns of different types", {
+  bigid <- "720575940621039145"
+  page <- function(id) data.frame(id=id, n=seq_along(id))
+  out <- bind_pages(list(page(5L), page(3e9), page(bit64::as.integer64(bigid)),
+                         page(NA_real_)))
+  expect_s3_class(out$id, "integer64")
+  expect_identical(as.character(out$id), c("5", "3000000000", bigid, NA))
+  expect_identical(out$n, rep(1L, 4))
+  # no change when there are no integer64 columns
+  expect_identical(bind_pages(list(page(5L), page(3e9)))$id, c(5, 3e9))
+  expect_equal(nrow(bind_pages(list())), 0L)
+  # doubles that may have been rounded are still an error
+  expect_error(bind_pages(list(page(2^60), page(bit64::as.integer64(bigid)))),
+               "combine")
+})
+
 skip_if_flywire_materialize_unavailable(
   message = "Skipping CAVE tests: FlyWire materialize service unavailable"
 )
