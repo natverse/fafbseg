@@ -475,6 +475,8 @@ flytable_select_options("testfruit", "initials")
 #> [286] "zztest-allow-new-options-20270101115031.807"
 #> [287] "zztest-allow-new-options-20270101115303.960"
 #> [288] "zztest-allow-new-options-20270101120139.856"
+#> [289] "zztest-allow-new-options-20270101120626.638"
+#> [290] "zztest-allow-new-options-20270101120816.091"
 #> 
 # }
 if (FALSE) { # \dontrun{
