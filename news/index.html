@@ -49,6 +49,8 @@
 <li>Round <code>numeric</code> ids such as <code>100000</code> or <code>3e9</code> are sent to Python correctly. They were written in scientific notation, so Python received 1 or 3 and any later ids were dropped. Missing ids are now an error rather than being dropped along with any later ids.</li>
 <li>
 <code><a href="../reference/flywire_nuclei.html">flywire_nuclei()</a></code> finds nuclei by id whether CAVE returns their ids as integer, double or <code>integer64</code>.</li>
+<li>Data frames from Python are now converted by nat.python. Ids from 2^31 up to 2^53, such as many synapse ids, now come back as <code>double</code> rather than <code>integer64</code>. They are exact, but use <code><a href="https://rdrr.io/pkg/nat.utils/man/id2char.html" class="external-link">nat.utils::id2char()</a></code> rather than <code><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character()</a></code> to turn them into text, as <code>as.character(3e9)</code> is <code>"3e+09"</code>. Ids of 2^53 or more, including root and supervoxel ids, are still <code>integer64</code>.</li>
+<li>Large integers inside list columns keep their value. They used to be cut down to their low 32 bits.</li>
 <li>fafbseg now imports nat.python, and so reticulate. Python itself is still optional.</li>
 <li>
 <code><a href="../reference/flywire_rootid.html">flywire_rootid()</a></code> now works without Python. <code>method="auto"</code> gave an error rather than using <code>method="flywire"</code>, and could make reticulate download a temporary Python just to check for caveclient.</li>
