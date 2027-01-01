@@ -172,3 +172,13 @@ spine_ok <- memoise::memoise(~memoise::timeout(10*60), f=function(datastack=getO
   status=try(httr::status_code(httr::GET(u, httr::timeout(5))), silent = T)
   identical(status, 200L)
 })
+
+# supervoxel lookup uses a different dataset on the same server, which can be
+# down when the transform service checked by spine_ok() is up
+spine_supervoxels_ok <- memoise::memoise(~memoise::timeout(10*60), f=function(datastack=getOption('fafbseg.cave.datastack_name')) {
+  if(!spine_supported(datastack))
+    return(FALSE)
+  svid=try(flywire_supervoxels(cbind(102072, 32588, 3778), voxdims = c(1,1,1),
+                               httr::timeout(5)), silent = T)
+  !inherits(svid, 'try-error') && length(svid)==1
+})

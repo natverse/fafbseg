@@ -931,7 +931,7 @@ flywire_xyz2id <- function(xyz, rawcoords=FALSE, voxdims=flywire_voxdims(),
   cloudvolume.url <- flywire_cloudvolume_url(cloudvolume.url, graphene = TRUE)
 
   if(method=="auto") {
-    if(spine_ok()) method="spine"
+    if(spine_supervoxels_ok()) method="spine"
     else {
       if(spine_supported())
         warning("FlyWire supervoxel service unavailable; ",
@@ -1051,18 +1051,18 @@ flywire_cloudvolume_memo <- memoise( function(cloudvolume.url,
 
 # need to harmonise URLs etc, but this is a big speed-up, so should just get on
 # with rolling it out
-flywire_supervoxels <- function(x, voxdims=c(4,4,40)) {
+flywire_supervoxels <- function(x, voxdims=c(4,4,40), ...) {
   pts=scale(xyzmatrix(x), center = F, scale = voxdims)
   nas=rowSums(is.na(pts))>0
   if(any(nas)) {
     svids=rep("0", nrow(pts))
-    svids[!nas]=flywire_supervoxels(pts[!nas,,drop=F], voxdims = c(1,1,1))
+    svids[!nas]=flywire_supervoxels(pts[!nas,,drop=F], voxdims = c(1,1,1), ...)
     return(svids)
   }
 
   u="https://services.itanna.io/app/transform-service/query/dataset/flywire_190410/s/2/values_array_string_response"
   body=jsonlite::toJSON(list(x=pts[,1], y=pts[,2], z=pts[,3]))
-  res=httr::POST(u, body = body)
+  res=httr::POST(u, body = body, ...)
   httr::stop_for_status(res)
   j=httr::content(res, as='text', encoding = 'UTF-8')
   svids=unlist(jsonlite::fromJSON(j, simplifyVector = T), use.names = F)

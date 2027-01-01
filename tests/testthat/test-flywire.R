@@ -76,9 +76,38 @@ test_that("spine_ok checks the transform service", {
   expect_true(spine_ok())
 })
 
+test_that("supervoxel lookup is checked separately from the transform service", {
+  withr::local_options(fafbseg.cave.datastack_name="flywire_fafb_production")
+  memoise::forget(spine_supervoxels_ok)
+  withr::defer(memoise::forget(spine_supervoxels_ok))
+  # the transform service is up, but supervoxel lookup gives an error
+  lookup=function(...) stop("Internal Server Error (HTTP 500).")
+  local_mocked_bindings(
+    spine_ok=function(...) TRUE,
+    flywire_supervoxels=function(...) lookup(...),
+    check_cloudvolume_reticulate=function(...) NULL,
+    flywire_cloudvolume_url=function(...) "graphene://test",
+    flywire_cloudvolume=function(...) NULL
+  )
+  local_mocked_bindings(
+    py_run_string=function(...)
+      list(py_flywire_xyz2id=function(cv, xyz, agglomerate) "123"),
+    .package="reticulate"
+  )
+  xyz=cbind(477042, 284535, 90680)
+  expect_false(spine_supervoxels_ok())
+  expect_warning(id <- flywire_xyz2id(xyz, root=FALSE), "slower cloudvolume")
+  expect_equal(id, "123")
+
+  memoise::forget(spine_supervoxels_ok)
+  lookup=function(...) "456"
+  expect_true(spine_supervoxels_ok())
+  expect_equal(flywire_xyz2id(xyz, root=FALSE), "456")
+})
+
 test_that("flywire_xyz2id only warns about fallback for FlyWire data", {
   local_mocked_bindings(
-    spine_ok=function(...) FALSE,
+    spine_supervoxels_ok=function(...) FALSE,
     check_cloudvolume_reticulate=function(...) NULL,
     flywire_cloudvolume_url=function(...) "graphene://test",
     flywire_cloudvolume=function(...) NULL
@@ -233,6 +262,42 @@ test_that("can get root ids", {
     flywire_rootid(svids, method = 'cave', stop_layer = 2, version=526),
     flywire_rootid(svids, method = 'cloudvolume', stop_layer = 2, version=526))
 
+  expect_equal(flywire_latestid('720575940622465800', method='cave'),
+               lid <- flywire_latestid('720575940622465800', method='leaves'))
+
+  expect_equal(flywire_latestid(c('720575940622465800', NA), method='leaves'),
+               c(lid, 0))
+
+  expect_warning(expect_equal(flywire_latestid('0,1'), c("0","0")))
+
+  # dl1ids=flywire_ids("DL1_adPN") %>% sort()
+  dl1ids=c("720575940622368792", "720575940627042064", "720575940629656535",
+           "720575940632167085")
+  dl1ids.401=c("720575940618302936", "720575940627042064", "720575940618757681",
+               "720575940632167085")
+  dl1.svids=c("77337105814452184", "80857191821269694", "78534748452308679",
+              "80927491845825492")
+  expect_warning(expect_equal(flywire_updateids(dl1ids, version = 401), dl1ids.401),
+                 regexp = "Falling back")
+
+  expect_equal(flywire_updateids(dl1ids, svids = dl1.svids, version = 401),
+               dl1ids.401)
+
+  expect_warning(flywire_updateids(NA, svids=NA), "unable to update 1")
+})
+
+test_that("can map locations to supervoxel and root ids", {
+  token=try(chunkedgraph_token(), silent = TRUE)
+  skip_if_not_installed('reticulate')
+  skip_if(inherits(token, "try-error"),
+          "Skipping live flywire tests")
+  skip_if_not(reticulate::py_module_available("cloudvolume"),
+              "Skipping live flywire tests requiring python cloudvolume module")
+  skip_if_not(spine_supervoxels_ok(), "FlyWire supervoxel service unavailable")
+  skip_if_flywire_materialize_unavailable(
+    "Skipping live flywire root id tests: materialize service unavailable"
+  )
+
   expect_equal(flywire_xyz2id(c(102072, 32588, 3778),
                               rawcoords = TRUE,
                               root = FALSE),
@@ -256,50 +321,24 @@ test_that("can get root ids", {
   # current as of 28 April 2021
   expect_equal(id, "720575940626657808")
 
-  expect_equal(flywire_latestid('720575940622465800', method='cave'),
-               lid <- flywire_latestid('720575940622465800', method='leaves'))
-
-  expect_equal(flywire_latestid(c('720575940622465800', NA), method='leaves'),
-               c(lid, 0))
-
-  expect_warning(expect_equal(flywire_latestid('0,1'), c("0","0")))
-
   kcs=data.frame(
     rootid=c("720575940615471505", "720575940602564320", "720575940602605536"),
     xyz=c("(159284,42762,3594)", "(159035,41959,3594)", "(157715,44345,3594)")
   )
   # update root ids
   expect_message(flywire_updateids(kcs$rootid, xyz=kcs$xyz, rawcoords = T), "Updating")
-  if(spine_ok()) {
-    # the cloudvolume fallback cannot handle missing locations
-    kcs[4,]=c("0", "(NA,NA,NA)")
-    kcs$svid=flywire_xyz2id(kcs$xyz, rawcoords = T)
-    expect_equal(
-      expect_warning(
-        flywire_updateids(kcs$rootid, xyz=kcs$xyz, rawcoords = T, Verbose = F)
-      ),
-      flywire_updateids(kcs$rootid, svids=kcs$svid, Verbose = F)
-    )
+  kcs[4,]=c("0", "(NA,NA,NA)")
+  kcs$svid=flywire_xyz2id(kcs$xyz, rawcoords = T)
+  expect_equal(
+    expect_warning(
+      flywire_updateids(kcs$rootid, xyz=kcs$xyz, rawcoords = T, Verbose = F)
+    ),
+    flywire_updateids(kcs$rootid, svids=kcs$svid, Verbose = F)
+  )
 
-    expect_warning(flywire_updateids(kcs$rootid, xyz=kcs$xyz, svids=kcs$svid,
-                                     rawcoords = T, Verbose = F),
-                   "using svids")
-  }
-
-  # dl1ids=flywire_ids("DL1_adPN") %>% sort()
-  dl1ids=c("720575940622368792", "720575940627042064", "720575940629656535",
-           "720575940632167085")
-  dl1ids.401=c("720575940618302936", "720575940627042064", "720575940618757681",
-               "720575940632167085")
-  dl1.svids=c("77337105814452184", "80857191821269694", "78534748452308679",
-              "80927491845825492")
-  expect_warning(expect_equal(flywire_updateids(dl1ids, version = 401), dl1ids.401),
-                 regexp = "Falling back")
-
-  expect_equal(flywire_updateids(dl1ids, svids = dl1.svids, version = 401),
-               dl1ids.401)
-
-  expect_warning(flywire_updateids(NA, svids=NA), "unable to update 1")
+  expect_warning(flywire_updateids(kcs$rootid, xyz=kcs$xyz, svids=kcs$svid,
+                                   rawcoords = T, Verbose = F),
+                 "using svids")
 
   # check flywire_latestid vs mapping an xyz location
   with_segmentation('sandbox',
@@ -309,7 +348,6 @@ test_that("can get root ids", {
                       # defined by an old root id which has been superseded
                       flywire_latestid('720575940625602908')
                     ))
-
 })
 
 test_that("can get flywire change logs", {

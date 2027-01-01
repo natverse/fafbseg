@@ -15,6 +15,9 @@
 * `flywire_rootid()` now works without Python. `method="auto"` gave an error
   rather than using `method="flywire"`, and could make reticulate download a
   temporary Python just to check for caveclient.
+* `flywire_xyz2id()` uses cloudvolume when FlyWire supervoxel lookup is down. It
+  only checked the FlyWire to FAFB transform service, which can be up when
+  supervoxel lookup isn't.
 * `dr_fafbseg()` works when there is no Python, or one without any of the
   packages that fafbseg uses.
 
