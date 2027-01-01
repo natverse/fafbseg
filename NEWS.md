@@ -8,6 +8,8 @@
   They were written in scientific notation, so Python received 1 or 3 and any
   later ids were dropped. Missing ids are now an error rather than being dropped
   along with any later ids.
+* `flywire_nuclei()` finds nuclei by id whether CAVE returns their ids as
+  integer, double or `integer64`.
 * fafbseg now imports nat.python, and so reticulate.
 
 # fafbseg 0.15.20
