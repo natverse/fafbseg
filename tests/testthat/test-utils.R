@@ -65,9 +65,9 @@ test_that("pandas2df in-memory conversion preserves int64 columns", {
   out <- pandas2df(df, use_arrow = FALSE)
   expect_s3_class(out, "data.frame", exact = TRUE)
   expect_true(bit64::is.integer64(out$id))
-  expect_true(bit64::is.integer64(out$uid))
   expect_equal(as.character(out$id), sids)
-  expect_equal(as.character(out$uid), c("123", "456"))
+  # ids that fit in a base R type use one
+  expect_identical(out$uid, c(123L, 456L))
   expect_identical(out$label, c("a", "b"))
   expect_equal(out$score, c(1.5, 2.5))
   expect_identical(out$ok, c(TRUE, FALSE))
@@ -115,9 +115,6 @@ pdf_convert_ids['pt_root_id'] = pdf_convert_ids['pt_root_id'].astype('Int64')
   df <- suppressWarnings(reticulate::py_eval("pdf_convert_ids", convert = TRUE))
   skip_if_not(inherits(df, "python.builtin.object"))
 
-  series <- reticulate::py_get_item(df, "pt_root_id")
-  expect_equal(pandas_series_character_values(series), "720575940631797753")
-
   out <- pandas2df(df)
   expect_true(bit64::is.integer64(out$pt_root_id))
   expect_equal(as.character(out$pt_root_id), "720575940631797753")
@@ -139,10 +136,6 @@ pdf_na_ids = pd.DataFrame(
 pdf_na_ids['pt_root_id'] = pdf_na_ids['pt_root_id'].astype('Int64')
 ")
   df <- reticulate::py_eval("pdf_na_ids", convert = FALSE)
-
-  series <- reticulate::py_get_item(df, "pt_root_id")
-  expect_equal(pandas_series_character_values(series),
-               c("720575940631797753", NA, "80999991094644060"))
 
   out <- pandas2df(df)
   expect_true(bit64::is.integer64(out$pt_root_id))
@@ -282,57 +275,4 @@ test_that("pandas2df keeps legacy data.frame index behaviour by default", {
 test_that("internet_ok works", {
   skip_if_offline()
   expect_true(internet_ok())
-})
-
-test_that("classify_object_values flattens uniform-scalar object columns", {
-  # integer-shaped strings -> numeric, including values > 2^31 that would
-  # overflow R int32 if naively converted per-cell (the L2 cache bug)
-  expect_equal(
-    fafbseg:::classify_object_values(c("90040320", "11301120", "3999835136")),
-    c(90040320, 11301120, 3999835136)
-  )
-  # float-shaped strings -> numeric
-  expect_equal(
-    fafbseg:::classify_object_values(c("0.5", "-1.25", "1e3")),
-    c(0.5, -1.25, 1000)
-  )
-  # NAs preserved
-  expect_equal(
-    fafbseg:::classify_object_values(c("1", NA, "3")),
-    c(1, NA, 3)
-  )
-  # all-NA -> NA of unspecified type
-  expect_true(all(is.na(fafbseg:::classify_object_values(c(NA_character_, NA_character_)))))
-})
-
-test_that("classify_object_values returns integer64 for ints beyond 2^53", {
-  vals <- c("9007199254740993", "10")  # 2^53 + 1, just past double precision
-  out  <- fafbseg:::classify_object_values(vals)
-  expect_s3_class(out, "integer64")
-  expect_equal(as.character(out), vals)
-})
-
-test_that("classify_object_values returns NULL on int64 overflow", {
-  # ~10^20 overflows int64; safer to leave the column alone
-  expect_null(fafbseg:::classify_object_values(c("123456789012345678901", "1")))
-})
-
-test_that("classify_object_values falls through to character on mixed content", {
-  expect_equal(
-    fafbseg:::classify_object_values(c("foo", "bar")),
-    c("foo", "bar")
-  )
-})
-
-test_that("py_to_r_if_needed leaves R objects alone (#246)", {
-  expect_identical(py_to_r_if_needed(c("a", "b")), c("a", "b"))
-  expect_identical(py_to_r_if_needed(list(1, 2)), list(1, 2))
-  expect_null(py_to_r_if_needed(NULL))
-
-  skip_if_not_installed('reticulate')
-  skip_if_not(reticulate::py_available())
-  py_list <- reticulate::r_to_py(list("a", "b"), convert = FALSE)
-  expect_true(inherits(py_list, "python.builtin.object"))
-  # reticulate simplifies a list of strings to a character vector on the way back
-  expect_identical(py_to_r_if_needed(py_list), c("a", "b"))
 })

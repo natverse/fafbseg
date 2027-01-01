@@ -10,6 +10,13 @@
   along with any later ids.
 * `flywire_nuclei()` finds nuclei by id whether CAVE returns their ids as
   integer, double or `integer64`.
+* Data frames from Python are now converted by nat.python. Ids from 2^31 up to
+  2^53, such as many synapse ids, now come back as `double` rather than
+  `integer64`. They are exact, but use `nat.utils::id2char()` rather than
+  `as.character()` to turn them into text, as `as.character(3e9)` is `"3e+09"`.
+  Ids of 2^53 or more, including root and supervoxel ids, are still `integer64`.
+* Large integers inside list columns keep their value. They used to be cut down
+  to their low 32 bits.
 * fafbseg now imports nat.python, and so reticulate.
 
 # fafbseg 0.15.20
