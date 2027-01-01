@@ -469,11 +469,9 @@ rids2raw <-function(ids, endian="little", ...) {
   rawConnectionValue(rc)
 }
 
-check_package_available <- function(pkg) {
-  if(!requireNamespace(pkg, quietly = TRUE)) {
-    stop("Please install suggested package: ", pkg)
-  }
-}
+# the shared version, kept here as other packages use it with fafbseg:::
+check_package_available <- function(package, ...)
+  nat.utils::check_package_available(package, ...)
 
 # hidden, also in hemibrainr
 add_field_seq <- function(x, entries, field = "bodyid"){

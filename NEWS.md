@@ -3,6 +3,7 @@
 * ids given as numbers, factors or text are now converted by
   `nat.utils::id2char()`. `numeric` ids of 2^53 or more, which may already have
   been rounded to a different id, become `NA` with a warning.
+* The error when a suggested package is missing now says how to install it.
 
 # fafbseg 0.15.20
 
