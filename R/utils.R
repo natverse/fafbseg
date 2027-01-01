@@ -439,22 +439,8 @@ py_np <- memoise::memoise(function(convert = FALSE) {
 
 # convert R ids (which may be integer64/character/int/numeric) to
 # a list of python ints or a numpy array via integer64
-rids2pyint <- function(x, numpyarray=F, usefile=NA) {
-  check_package_available('reticulate')
-  np=py_np(convert=FALSE)
-  npa <- if(inherits(x, "np.ndarray")) x
-  else if(!isTRUE(usefile) && (length(x)<1e4 || isFALSE(usefile))) {
-    ids=as.character(x)
-    str=if(length(ids)==1) ids else paste0(ids, collapse=",")
-    np$fromstring(str, dtype='i8', sep = ",")
-  } else {
-    x=as.integer64(x)
-    tf <- tempfile(fileext = '.bin')
-    on.exit(unlink(tf))
-    writeBin(unclass(x), tf, size = 8L)
-    np$fromfile(tf, dtype = "i8")
-  }
-  if(isTRUE(numpyarray)) npa else reticulate::py_call(npa$tolist)
+rids2pyint <- function(x, numpyarray=FALSE, usefile=NA) {
+  nat.python::rids2pyint(x, numpyarray=numpyarray, usefile=usefile)
 }
 
 # convert 64 bit integer ids to raw bytes

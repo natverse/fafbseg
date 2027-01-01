@@ -29,6 +29,22 @@ test_that("pyids2bit64 works", {
     "int64 overflow")
 })
 
+test_that("rids2pyint sends every id exactly", {
+  skip_if_not_installed('reticulate')
+  skip_if_not(reticulate::py_available())
+  skip_if_not(reticulate::py_module_available("numpy"))
+
+  sent <- function(...) pyids2bit64(rids2pyint(...))
+  # as.character(1e5) is "1e+05", which used to be sent as 1
+  expect_equal(sent(c(1e5, 3e9, 7)), c("100000", "3000000000", "7"))
+  expect_equal(sent(100000L), "100000")
+  expect_equal(sent("720575940621039145"), "720575940621039145")
+  expect_equal(sent(c(1e5, 7), usefile = TRUE), c("100000", "7"))
+  # these used to be dropped along with any later ids
+  expect_error(rids2pyint(c("1", NA, "3")), "missing")
+  expect_error(rids2pyint(2^53), "exactly")
+})
+
 test_that("pandas2df in-memory conversion preserves int64 columns", {
   skip_if_not_installed('reticulate')
   skip_if_not(reticulate::py_available())

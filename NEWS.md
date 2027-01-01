@@ -4,6 +4,11 @@
   `nat.utils::id2char()`. `numeric` ids of 2^53 or more, which may already have
   been rounded to a different id, become `NA` with a warning.
 * The error when a suggested package is missing now says how to install it.
+* Round `numeric` ids such as `100000` or `3e9` are sent to Python correctly.
+  They were written in scientific notation, so Python received 1 or 3 and any
+  later ids were dropped. Missing ids are now an error rather than being dropped
+  along with any later ids.
+* fafbseg now imports nat.python, and so reticulate.
 
 # fafbseg 0.15.20
 
