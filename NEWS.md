@@ -15,6 +15,8 @@
 * `flywire_rootid()` now works without Python. `method="auto"` gave an error
   rather than using `method="flywire"`, and could make reticulate download a
   temporary Python just to check for caveclient.
+* `dr_fafbseg()` works when there is no Python, or one without any of the
+  packages that fafbseg uses.
 
 # fafbseg 0.15.20
 

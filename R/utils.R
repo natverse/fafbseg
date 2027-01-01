@@ -15,6 +15,7 @@
 #' dr_fafbseg(pymodules=FALSE)
 #' }
 dr_fafbseg <- function(pypkgs=NULL) {
+  local_no_python_download()
   message("R packages\n----")
   cat("fafbseg package:\n")
   pp=utils::packageDescription('fafbseg')
@@ -244,11 +245,14 @@ py_module_ready <- function(module) {
 
 #' @importFrom usethis ui_todo ui_code
 py_report <- function(pymodules=NULL, silent=FALSE) {
+  local_no_python_download()
   check_reticulate()
+  config=reticulate::py_discover_config()
   if(!silent) {
     message("Python\n----")
-    print(reticulate::py_discover_config())
+    if(is.null(config)) cat("No python found\n") else print(config)
   }
+  if(is.null(config)) return(invisible(NULL))
 
   if(ownpythonrequested())
     message("You are using your own python specified by:",
@@ -268,7 +272,7 @@ py_report <- function(pymodules=NULL, silent=FALSE) {
          pymodules)
   plp=reticulate::py_list_packages()
   plps=subset(plp, plp$package %in% pkgs)
-  plps$installed=TRUE
+  plps$installed=rep(TRUE, nrow(plps))
   missing_pkgs=setdiff(pkgs, plps$package)
   extra_rows=seq_along(missing_pkgs)+nrow(plps)
   plps[extra_rows,]=NA

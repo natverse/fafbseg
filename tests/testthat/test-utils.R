@@ -2,6 +2,28 @@ test_that("dr_fafbseg works", {
   expect_output(dr_fafbseg(), "java", ignore.case=TRUE)
 })
 
+test_that("python report copes without python or any python packages", {
+  config=NULL
+  local_mocked_bindings(
+    py_discover_config=function(...) {
+      expect_equal(Sys.getenv("RETICULATE_USE_MANAGED_VENV"), "no")
+      config
+    },
+    py_list_packages=function(...)
+      data.frame(package=character(), version=character(),
+                 requirement=character(), channel=character()),
+    .package="reticulate"
+  )
+  local_mocked_bindings(check_reticulate=function(...) invisible(FALSE))
+  withr::local_envvar(RETICULATE_USE_MANAGED_VENV=NA)
+  expect_output(expect_null(suppressMessages(py_report())), "No python found")
+
+  config="a python with no packages"
+  expect_s3_class(rep <- py_report(silent = TRUE), "data.frame")
+  expect_false(any(rep$installed))
+  expect_true("caveclient" %in% rep$package)
+})
+
 test_that("pyids2bit64 works", {
   skip_if_not_installed('reticulate')
   skip_if_not(reticulate::py_available())
