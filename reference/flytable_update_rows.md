@@ -456,6 +456,21 @@ flytable_select_options("testfruit", "initials")
 #> [267] "zztest-allow-new-options-20261226033709.717"
 #> [268] "zztest-allow-new-options-20261226034412.986"
 #> [269] "zztest-allow-new-options-20261226034629.829"
+#> [270] "zztest-allow-new-options-20261226104231.570"
+#> [271] "zztest-allow-new-options-20261226104652.587"
+#> [272] "zztest-allow-new-options-20261226104716.191"
+#> [273] "zztest-allow-new-options-20270101095215.516"
+#> [274] "zztest-allow-new-options-20270101095324.765"
+#> [275] "zztest-allow-new-options-20270101095954.825"
+#> [276] "zztest-allow-new-options-20270101100245.859"
+#> [277] "zztest-allow-new-options-20270101100443.366"
+#> [278] "zztest-allow-new-options-20270101100849.416"
+#> [279] "zztest-allow-new-options-20270101101946.840"
+#> [280] "zztest-allow-new-options-20270101102151.307"
+#> [281] "zztest-allow-new-options-20270101102256.628"
+#> [282] "zztest-allow-new-options-20270101102512.999"
+#> [283] "zztest-allow-new-options-20270101102541.411"
+#> [284] "zztest-allow-new-options-20270101102620.499"
 #> 
 # }
 if (FALSE) { # \dontrun{

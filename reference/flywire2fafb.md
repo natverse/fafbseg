@@ -82,7 +82,6 @@ now only of historical interest.
 ## Examples
 
 ``` r
-if (FALSE) { # fafbseg:::spine_ok()
 # identified location in FAFB14
 p.fafb.nm <- cbind(477042, 284535, 90680)
 p.fafb.raw <- p.fafb.nm/c(4,4,40)
@@ -92,9 +91,13 @@ p.flywire.nm <- p.flywire.raw * c(4,4,40)
 
 # check displacement
 flywire2fafb(p.flywire.nm)-p.fafb.nm
+#>      X  Y Z
+#> [1,] 3 -1 0
 
 # check what happens when you apply the inverse
 fafb2flywire(p.fafb.nm)-p.flywire.nm
+#>       X Y Z
+#> [1,] -3 2 0
 
 data("AV4b1", package='catmaid')
 set.seed(42)
@@ -103,9 +106,9 @@ after=fafb2flywire(before)
 d=sqrt(rowSums((before-after)^2))
 hist(d, br=20, main="FAFB14 - FlyWire Displacements", xlab="d /nm")
 
+
 if (FALSE) { # \dontrun{
 AV4b1.flywire <- xform_brain(AV4b1, reference="FlyWire", sample="FAFB14")
 plot3d(neuronlist(AV4b1.flywire, AV4b1))
 } # }
-}
 ```

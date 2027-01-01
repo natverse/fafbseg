@@ -1,5 +1,34 @@
 # Changelog
 
+## fafbseg (development version)
+
+- ids given as numbers, factors or text are now converted by
+  [`nat.utils::id2char()`](https://rdrr.io/pkg/nat.utils/man/id2char.html).
+  `numeric` ids of 2^53 or more, which may already have been rounded to
+  a different id, become `NA` with a warning.
+- The error when a suggested package is missing now says how to install
+  it.
+- Round `numeric` ids such as `100000` or `3e9` are sent to Python
+  correctly. They were written in scientific notation, so Python
+  received 1 or 3 and any later ids were dropped. Missing ids are now an
+  error rather than being dropped along with any later ids.
+- [`flywire_nuclei()`](https://natverse.org/fafbseg/reference/flywire_nuclei.md)
+  finds nuclei by id whether CAVE returns their ids as integer, double
+  or `integer64`.
+- fafbseg now imports nat.python, and so reticulate. Python itself is
+  still optional.
+- [`flywire_rootid()`](https://natverse.org/fafbseg/reference/flywire_rootid.md)
+  now works without Python. `method="auto"` gave an error rather than
+  using `method="flywire"`, and could make reticulate download a
+  temporary Python just to check for caveclient.
+- [`flywire_xyz2id()`](https://natverse.org/fafbseg/reference/flywire_xyz2id.md)
+  uses cloudvolume when FlyWire supervoxel lookup is down. It only
+  checked the FlyWire to FAFB transform service, which can be up when
+  supervoxel lookup isn’t.
+- [`dr_fafbseg()`](https://natverse.org/fafbseg/reference/dr_fafbseg.md)
+  works when there is no Python, or one without any of the packages that
+  fafbseg uses.
+
 ## fafbseg 0.15.20
 
 Performance:

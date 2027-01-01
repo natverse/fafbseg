@@ -16,14 +16,14 @@
 Source:
 [`DESCRIPTION`](https://github.com/natverse/fafbseg/blob/master/DESCRIPTION)
 
-Jefferis G (2026). *fafbseg: Support Functions for Analysis of FAFB EM
+Jefferis G (2027). *fafbseg: Support Functions for Analysis of FAFB EM
 Segmentation*. R package version 0.15.20,
 <https://github.com/natverse/fafbseg>.
 
     @Manual{,
       title = {fafbseg: Support Functions for Analysis of FAFB EM Segmentation},
       author = {Gregory Jefferis},
-      year = {2026},
+      year = {2027},
       note = {R package version 0.15.20},
       url = {https://github.com/natverse/fafbseg},
     }

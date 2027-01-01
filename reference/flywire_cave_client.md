@@ -130,7 +130,7 @@ fac$annotation$get_table_metadata('nuclei_v1')
 #> [1] "fly_v31"
 #> 
 #> $last_updated
-#> [1] "2026-12-26T01:00:00.131504"
+#> [1] "2027-01-01T01:00:00.133654"
 #> 
 #> $annotation_table
 #> [1] "nuclei_v1"

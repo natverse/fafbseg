@@ -181,7 +181,7 @@ flytable_list_rows(table = "testfruit")
 #> 1         apple       1               Alice 2026-08-04 14:22:21    2022-01-06
 #> 2        banana       2                 Bob 2022-05-12 16:58:08    2022-01-03
 #> 3    clementine       3               Clara 2024-08-28 01:30:00    2021-08-05
-#> 4          kiwi  976376 Frederick the Great 2026-12-26 03:44:55          <NA>
+#> 4          kiwi  976376 Frederick the Great 2027-01-01 10:24:34          <NA>
 #> 5          kiwi 7706772 Frederick the Great 2024-08-28 01:31:13          <NA>
 #> 6          kiwi 7592831 Frederick the Great 2026-08-04 14:11:02          <NA>
 #> 7          kiwi 8095327 Frederick the Great 2026-08-04 13:58:58          <NA>
@@ -474,6 +474,21 @@ flytable_list_rows(table = "testfruit")
 #> 294        kiwi 5345991 Frederick the Great 2026-12-26 03:35:57          <NA>
 #> 295        kiwi 8827677 Frederick the Great 2026-12-26 03:42:51          <NA>
 #> 296        kiwi 5441607 Frederick the Great 2026-12-26 03:44:56          <NA>
+#> 297        kiwi 9629116 Frederick the Great 2026-12-26 10:41:26          <NA>
+#> 298        kiwi 7384767 Frederick the Great 2026-12-26 10:45:41          <NA>
+#> 299        kiwi 5212956 Frederick the Great 2026-12-26 10:45:53          <NA>
+#> 300        kiwi 2121368 Frederick the Great 2027-01-01 09:51:00          <NA>
+#> 301        kiwi 9318683 Frederick the Great 2027-01-01 09:52:26          <NA>
+#> 302        kiwi 7484407 Frederick the Great 2027-01-01 09:58:20          <NA>
+#> 303        kiwi 8191945 Frederick the Great 2027-01-01 10:01:31          <NA>
+#> 304        kiwi 6136152 Frederick the Great 2027-01-01 10:03:42          <NA>
+#> 305        kiwi 7156885 Frederick the Great 2027-01-01 10:07:14          <NA>
+#> 306        kiwi  480639 Frederick the Great 2027-01-01 10:18:31          <NA>
+#> 307        kiwi 6114601 Frederick the Great 2027-01-01 10:20:01          <NA>
+#> 308        kiwi 4287944 Frederick the Great 2027-01-01 10:21:46          <NA>
+#> 309        kiwi  506107 Frederick the Great 2027-01-01 10:24:09          <NA>
+#> 310        kiwi 3517029 Frederick the Great 2027-01-01 10:24:20          <NA>
+#> 311        kiwi 6259526 Frederick the Great 2027-01-01 10:24:35          <NA>
 #>            date_wminute                                        user
 #> 1   2022-01-12 09:30:00 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local
 #> 2   2022-01-03 07:56:00 c7efb8019da54923a9b04d4a74f0fde8@auth.local
@@ -771,6 +786,21 @@ flytable_list_rows(table = "testfruit")
 #> 294                <NA>                                        <NA>
 #> 295                <NA>                                        <NA>
 #> 296                <NA>                                        <NA>
+#> 297                <NA>                                        <NA>
+#> 298                <NA>                                        <NA>
+#> 299                <NA>                                        <NA>
+#> 300                <NA>                                        <NA>
+#> 301                <NA>                                        <NA>
+#> 302                <NA>                                        <NA>
+#> 303                <NA>                                        <NA>
+#> 304                <NA>                                        <NA>
+#> 305                <NA>                                        <NA>
+#> 306                <NA>                                        <NA>
+#> 307                <NA>                                        <NA>
+#> 308                <NA>                                        <NA>
+#> 309                <NA>                                        <NA>
+#> 310                <NA>                                        <NA>
+#> 311                <NA>                                        <NA>
 #>                     initials  camid Rating _locked _locked_by _archived
 #> 1                      AB,CD 100001   <NA>    <NA>       <NA>     FALSE
 #> 2                       <NA> 100002   <NA>    <NA>       <NA>     FALSE
@@ -1068,6 +1098,21 @@ flytable_list_rows(table = "testfruit")
 #> 294                     <NA> 102591   <NA>    <NA>       <NA>     FALSE
 #> 295                     <NA> 102594   <NA>    <NA>       <NA>     FALSE
 #> 296                     <NA> 102597   <NA>    <NA>       <NA>     FALSE
+#> 297                     <NA> 102600   <NA>    <NA>       <NA>     FALSE
+#> 298                     <NA> 102603   <NA>    <NA>       <NA>     FALSE
+#> 299                     <NA> 102604   <NA>    <NA>       <NA>     FALSE
+#> 300                     <NA> 102627   <NA>    <NA>       <NA>     FALSE
+#> 301                     <NA> 102630   <NA>    <NA>       <NA>     FALSE
+#> 302                     <NA> 102633   <NA>    <NA>       <NA>     FALSE
+#> 303                     <NA> 102636   <NA>    <NA>       <NA>     FALSE
+#> 304                     <NA> 102639   <NA>    <NA>       <NA>     FALSE
+#> 305                     <NA> 102642   <NA>    <NA>       <NA>     FALSE
+#> 306                     <NA> 102645   <NA>    <NA>       <NA>     FALSE
+#> 307                     <NA> 102648   <NA>    <NA>       <NA>     FALSE
+#> 308                     <NA> 102651   <NA>    <NA>       <NA>     FALSE
+#> 309                     <NA> 102654   <NA>    <NA>       <NA>     FALSE
+#> 310                     <NA> 102655   <NA>    <NA>       <NA>     FALSE
+#> 311                     <NA> 102656   <NA>    <NA>       <NA>     FALSE
 #>                                        _creator              _ctime
 #> 1   8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2021-12-17 13:36:17
 #> 2   8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2021-12-17 13:36:17
@@ -1365,6 +1410,21 @@ flytable_list_rows(table = "testfruit")
 #> 294 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2026-12-26 03:35:57
 #> 295 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2026-12-26 03:42:51
 #> 296 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2026-12-26 03:44:56
+#> 297 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2026-12-26 10:41:26
+#> 298 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2026-12-26 10:45:41
+#> 299 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2026-12-26 10:45:53
+#> 300 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2027-01-01 09:51:00
+#> 301 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2027-01-01 09:52:26
+#> 302 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2027-01-01 09:58:20
+#> 303 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2027-01-01 10:01:31
+#> 304 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2027-01-01 10:03:42
+#> 305 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2027-01-01 10:07:14
+#> 306 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2027-01-01 10:18:31
+#> 307 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2027-01-01 10:20:01
+#> 308 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2027-01-01 10:21:46
+#> 309 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2027-01-01 10:24:09
+#> 310 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2027-01-01 10:24:20
+#> 311 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local 2027-01-01 10:24:35
 #>                                  _last_modifier                    _id
 #> 1                                       scripts H8BckTnXRL2PaVuLDcRPMA
 #> 2                                       scripts SrBW3vFLRxafKRYHoPrGQQ
@@ -1662,6 +1722,21 @@ flytable_list_rows(table = "testfruit")
 #> 294 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local VTVRiYGORbimS5RqP0k-SA
 #> 295 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local Pu0IzdcJQZW7T6GntD6EFA
 #> 296 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local NfeZyrU3SWOGpfanbSjdLg
+#> 297 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local N2hkxacoTLaiw_QNG2BHRQ
+#> 298 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local eIQnL9agTeqtBwaVtSNfCg
+#> 299 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local RVVHVtoDScO8pSpL_cVcVg
+#> 300 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local BdTa-JfIST6htTlPV7-7MQ
+#> 301 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local aCB7IM4ATIqFR9-Gs-euxA
+#> 302 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local cKlv6FiiRXe7WWq2xWZQVA
+#> 303 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local WQ5du384TXKndpJgqSUFvA
+#> 304 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local CK_8FpbbQnm6rhTKB4kjUw
+#> 305 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local MINRHaUuToekgSy767Oabw
+#> 306 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local D7lmWaJvRZaObdc0VoMBVA
+#> 307 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local aw6Jr-SpQ1WSRFPPcBhgNQ
+#> 308 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local GhTT4i5bRlaKs_fk4SXZ4g
+#> 309 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local HhsBih7KQ2CkVpQ_X-NOXw
+#> 310 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local BQ8GzT63Rz6sXmnTTsB0eQ
+#> 311 8adf4f5dd661449fa6cc1f5a0b1815c0@auth.local Y4t8lY6MTcqVkrEH5i_QSA
 # }
 # \donttest{
 flytable_query("SELECT person, fruit_name FROM testfruit WHERE person!='Bob'")
@@ -1961,6 +2036,21 @@ flytable_query("SELECT person, fruit_name FROM testfruit WHERE person!='Bob'")
 #> 293 Frederick the Great        kiwi
 #> 294 Frederick the Great        kiwi
 #> 295 Frederick the Great        kiwi
+#> 296 Frederick the Great        kiwi
+#> 297 Frederick the Great        kiwi
+#> 298 Frederick the Great        kiwi
+#> 299 Frederick the Great        kiwi
+#> 300 Frederick the Great        kiwi
+#> 301 Frederick the Great        kiwi
+#> 302 Frederick the Great        kiwi
+#> 303 Frederick the Great        kiwi
+#> 304 Frederick the Great        kiwi
+#> 305 Frederick the Great        kiwi
+#> 306 Frederick the Great        kiwi
+#> 307 Frederick the Great        kiwi
+#> 308 Frederick the Great        kiwi
+#> 309 Frederick the Great        kiwi
+#> 310 Frederick the Great        kiwi
 # }
 if (FALSE) { # \dontrun{
 flytable_query(paste("SELECT root_id, supervoxel_id FROM info limit 5"))

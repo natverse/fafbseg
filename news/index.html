@@ -43,6 +43,21 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="fafbseg-development-version">fafbseg (development version)<a class="anchor" aria-label="anchor" href="#fafbseg-development-version"></a></h2>
+<ul><li>ids given as numbers, factors or text are now converted by <code><a href="https://rdrr.io/pkg/nat.utils/man/id2char.html" class="external-link">nat.utils::id2char()</a></code>. <code>numeric</code> ids of 2^53 or more, which may already have been rounded to a different id, become <code>NA</code> with a warning.</li>
+<li>The error when a suggested package is missing now says how to install it.</li>
+<li>Round <code>numeric</code> ids such as <code>100000</code> or <code>3e9</code> are sent to Python correctly. They were written in scientific notation, so Python received 1 or 3 and any later ids were dropped. Missing ids are now an error rather than being dropped along with any later ids.</li>
+<li>
+<code><a href="../reference/flywire_nuclei.html">flywire_nuclei()</a></code> finds nuclei by id whether CAVE returns their ids as integer, double or <code>integer64</code>.</li>
+<li>fafbseg now imports nat.python, and so reticulate. Python itself is still optional.</li>
+<li>
+<code><a href="../reference/flywire_rootid.html">flywire_rootid()</a></code> now works without Python. <code>method="auto"</code> gave an error rather than using <code>method="flywire"</code>, and could make reticulate download a temporary Python just to check for caveclient.</li>
+<li>
+<code><a href="../reference/flywire_xyz2id.html">flywire_xyz2id()</a></code> uses cloudvolume when FlyWire supervoxel lookup is down. It only checked the FlyWire to FAFB transform service, which can be up when supervoxel lookup isn’t.</li>
+<li>
+<code><a href="../reference/dr_fafbseg.html">dr_fafbseg()</a></code> works when there is no Python, or one without any of the packages that fafbseg uses.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.15.20" id="fafbseg-01520">fafbseg 0.15.20<a class="anchor" aria-label="anchor" href="#fafbseg-01520"></a></h2>
 <p>Performance:</p>
 <ul><li>
